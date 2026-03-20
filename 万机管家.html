@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>万机管家 - 生意难题全解决</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        /* 头部样式 */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 20px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.95;
+        }
+        /* 功能卡片容器 */
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        /* 卡片样式 */
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-align: center;
+        }
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+        }
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+        .card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: #2d3748;
+        }
+        .card p {
+            font-size: 1rem;
+            color: #718096;
+            margin-bottom: 15px;
+        }
+        .card .detail-btn {
+            display: inline-block;
+            padding: 8px 20px;
+            background: #667eea;
+            color: white;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: background 0.3s ease;
+        }
+        .card .detail-btn:hover {
+            background: #5568d3;
+        }
+        /* 详情弹窗样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 40px;
+            position: relative;
+            animation: modalIn 0.3s ease;
+        }
+        @keyframes modalIn {
+            from {transform: translateY(20px); opacity: 0;}
+            to {transform: translateY(0); opacity: 1;}
+        }
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #718096;
+            transition: color 0.3s ease;
+        }
+        .close-btn:hover {
+            color: #2d3748;
+        }
+        .modal-content h2 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #2d3748;
+        }
+        .modal-content .feature-icon {
+            font-size: 4rem;
+            color: #667eea;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .modal-content p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #4a5568;
+            margin-bottom: 15px;
+        }
+        .modal-content .feature-list {
+            margin: 20px 0;
+            padding-left: 20px;
+        }
+        .modal-content .feature-list li {
+            font-size: 1.05rem;
+            margin-bottom: 10px;
+            color: #4a5568;
+        }
+        .modal-content .cta-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: background 0.3s ease;
+        }
+        .modal-content .cta-btn:hover {
+            background: #5568d3;
+        }
+        /* 底部样式 */
+        .footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: #718096;
+            font-size: 0.9rem;
+        }
+        /* 响应式适配 */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            .container {
+                grid-template-columns: 1fr;
+            }
+            .modal-content {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+    <!-- 引入图标库 -->
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- 头部 -->
+    <header class="header">
+        <h1>万机管家</h1>
+        <p>生意难题全解决，二手手机商家一站式管理工具</p>
+    </header>
+
+    <!-- 功能卡片区 -->
+    <div class="container">
+        <!-- 卡片1：管货省心（入库） -->
+        <div class="card" onclick="openModal('modal1')">
+            <div class="card-icon"><i class="fa-solid fa-file-lines"></i></div>
+            <h3>管货省心</h3>
+            <p>苹果手机快速入库，信息自动填</p>
+            <a href="javascript:void(0)" class="detail-btn">查看详情</a>
+        </div>
+
+        <!-- 卡片2：管货省心（定位） -->
+        <div class="card" onclick="openModal('modal2')">
+            <div class="card-icon"><i class="fa-solid fa-location-dot"></i></div>
+            <h3>管货省心</h3>
+            <p>全链路溯源，扫码快速找货</p>
+            <a href="javascript:void(0)" class="detail-btn">查看详情</a>
+        </div>
+
+        <!-- 卡片3：卖货高效 -->
+        <div class="card" onclick="openModal('modal3')">
+            <div class="card-icon"><i class="fa-solid fa-sliders"></i></div>
+            <h3>卖货高效</h3>
+            <p>一键生成线上店铺，私域变现实</p>
+            <a href="javascript:void(0)" class="detail-btn">查看详情</a>
+        </div>
+
+        <!-- 卡片4：同售高效 -->
+        <div class="card" onclick="openModal('modal4')">
+            <div class="card-icon"><i class="fa-solid fa-mobile-screen-button"></i></div>
+            <h3>同售高效</h3>
+            <p>报价单：每天更新市场价，谈单有底气</p>
+            <a href="javascript:void(0)" class="detail-btn">查看详情</a>
+        </div>
+
+        <!-- 卡片5：算账明白（报表） -->
+        <div class="card" onclick="openModal('modal5')">
+            <div class="card-icon"><i class="fa-solid fa-coins"></i></div>
+            <h3>算账明白</h3>
+            <p>数据报表利润清晰，告别糊涂账</p>
+            <a href="javascript:void(0)" class="detail-btn">查看详情</a>
+        </div>
+
+        <!-- 卡片6：算账明白（库存预警） -->
+        <div class="card" onclick="openModal('modal6')">
+            <div class="card-icon"><i class="fa-solid fa-house-chimney-crack"></i></div>
+            <h3>算账明白</h3>
+            <p>库存预警：老赖库存，加速资金回流</p>
+            <a href="javascript:void(0)" class="detail-btn">查看详情</a>
+        </div>
+
+        <!-- 卡片7：库存预警 -->
+        <div class="card" onclick="openModal('modal7')">
+            <div class="card-icon"><i class="fa-solid fa-tv"></i></div>
+            <h3>库存预警</h3>
+            <p>自动标记老赖库存，加速资金回流</p>
+            <a href="javascript:void(0)" class="detail-btn">查看详情</a>
+        </div>
+
+        <!-- 卡片8：一键上架闲鱼 -->
+        <div class="card" onclick="openModal('modal8')">
+            <div class="card-icon"><i class="fa-solid fa-gift"></i></div>
+            <h3>一键上架闲鱼</h3>
+            <p>一键上架闲鱼，拓展销售渠道</p>
+            <a href="javascript:void(0)" class="detail-btn">查看详情</a>
+        </div>
+    </div>
+
+    <!-- 详情弹窗1：管货省心（入库） -->
+    <div class="modal" id="modal1">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('modal1')">&times;</span>
+            <div class="feature-icon"><i class="fa-solid fa-file-lines"></i></div>
+            <h2>管货省心 · 快速入库</h2>
+            <p>针对二手苹果手机商家打造的极速入库功能，彻底告别手动录入的繁琐。</p>
+            <ul class="feature-list">
+                <li>✅ 扫码自动识别手机型号、内存、颜色、保修期等全量信息</li>
+                <li>✅ 支持批量入库，10台手机5分钟完成建档，效率提升10倍</li>
+                <li>✅ 自动同步验机报告，入库即完成质检留痕，溯源可查</li>
+                <li>✅ 支持自定义入库字段，适配不同商家的管理习惯</li>
+            </ul>
+            <p>从此入库不再是繁琐的体力活，让你把时间花在更赚钱的事情上。</p>
+            <button class="cta-btn" onclick="alert('立即开通快速入库功能！')">立即体验</button>
+        </div>
+    </div>
+
+    <!-- 详情弹窗2：管货省心（定位） -->
+    <div class="modal" id="modal2">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('modal2')">&times;</span>
+            <div class="feature-icon"><i class="fa-solid fa-location-dot"></i></div>
+            <h2>管货省心 · 全链路溯源</h2>
+            <p>每一台手机从入库到售出，全流程可视化管理，彻底解决货物流转混乱问题。</p>
+            <ul class="feature-list">
+                <li>✅ 实时定位每台手机的仓储位置、流转状态、经手人</li>
+                <li>✅ 入库-质检-仓储-销售-售后全链路留痕，责任到人</li>
+                <li>✅ 支持扫码快速找货，仓库盘点效率提升80%</li>
+                <li>✅ 多仓库管理，跨店调拨自动记录，库存数据实时同步</li>
+            </ul>
+            <p>无论仓库有多少台手机，都能精准定位、快速调取，再也不用翻箱倒柜找货。</p>
+            <button class="cta-btn" onclick="alert('立即开通全链路溯源功能！')">立即体验</button>
+        </div>
+    </div>
+
+    <!-- 详情弹窗3：卖货高效 -->
+    <div class="modal" id="modal3">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('modal3')">&times;</span>
+            <div class="feature-icon"><i class="fa-solid fa-sliders"></i></div>
+            <h2>卖货高效 · 一键生成线上店铺</h2>
+            <p>无需懂技术，一键生成专属线上店铺，把私域流量快速变现。</p>
+            <ul class="feature-list">
+                <li>✅ 自动同步库存商品，无需手动上架，商品信息实时更新</li>
+                <li>✅ 支持自定义店铺装修，添加logo、海报、促销活动</li>
+                <li>✅ 客户可在线选机、询价、下单，减少沟通成本</li>
+                <li>✅ 支持分享到微信/朋友圈，一键触达私域客户</li>
+            </ul>
+            <p>从“线下谈单”到“线上成交”，让你的生意不受地域和时间限制。</p>
+            <button class="cta-btn" onclick="alert('立即开通线上店铺功能！')">立即体验</button>
+        </div>
+    </div>
+
+    <!-- 详情弹窗4：同售高效 -->
+    <div class="modal" id="modal4">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('modal4')">&times;</span>
+            <div class="feature-icon"><i class="fa-solid fa-mobile-screen-button"></i></div>
+            <h2>同售高效 · 智能报价单</h2>
+            <p>每天自动更新二手手机市场价，谈单时再也不用查价、比价，底气十足。</p>
+            <ul class="feature-list">
+                <li>✅ 基于全网行情，每天自动更新各型号手机收购/销售参考价</li>
+                <li>✅ 支持自定义报价规则，添加利润点、优惠折扣</li>
+                <li>✅ 一键生成报价单，可打印/分享给客户，专业又高效</li>
+                <li>✅ 历史报价记录可查，方便复盘谈单策略</li>
+            </ul>
+            <p>告别“凭经验报价”，用数据说话，既不亏利润，又能快速成交。</p>
+            <button class="cta-btn" onclick="alert('立即开通智能报价单功能！')">立即体验</button>
+        </div>
+    </div>
+
+    <!-- 详情弹窗5：算账明白（报表） -->
+    <div class="modal" id="modal5">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('modal5')">&times;</span>
+            <div class="feature-icon"><i class="fa-solid fa-coins"></i></div>
+            <h2>算账明白 · 数据化报表</h2>
+            <p>自动统计营收、利润、库存成本，再也不用手工记账，账目清晰一目了然。</p>
+            <ul class="feature-list">
+                <li>✅ 自动生成日/周/月营收报表，利润、成本、毛利实时可见</li>
+                <li>✅ 按型号/销售员/客户分类统计，精准分析盈利点</li>
+                <li>✅ 支持导出Excel，对接财务软件，报税更方便</li>
+                <li>✅ 可视化图表展示，经营状况一眼看透</li>
+            </ul>
+            <p>从“糊涂账”到“明白账”，每一分钱的进账、支出都有据可查。</p>
+            <button class="cta-btn" onclick="alert('立即开通数据报表功能！')">立即体验</button>
+        </div>
+    </div>
+
+    <!-- 详情弹窗6：算账明白（库存预警） -->
+    <div class="modal" id="modal6">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('modal6')">&times;</span>
+            <div class="feature-icon"><i class="fa-solid fa-house-chimney-crack"></i></div>
+            <h2>算账明白 · 库存健康分析</h2>
+            <p>精准分析库存周转效率，识别“沉睡库存”，加速资金回流。</p>
+            <ul class="feature-list">
+                <li>✅ 自动计算每台手机的仓储时长，标记超期库存</li>
+                <li>✅ 分析库存占款金额，给出清仓建议</li>
+                <li>✅ 预警滞销型号，避免盲目收购</li>
+                <li>✅ 库存健康度评分，指导库存优化策略</li>
+            </ul>
+            <p>让你的资金不再被“老赖库存”占用，提高资金周转率，赚更多钱。</p>
+            <button class="cta-btn" onclick="alert('立即开通库存健康分析功能！')">立即体验</button>
+        </div>
+    </div>
+
+    <!-- 详情弹窗7：库存预警 -->
+    <div class="modal" id="modal7">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('modal7')">&times;</span>
+            <div class="feature-icon"><i class="fa-solid fa-tv"></i></div>
+            <h2>库存预警 · 智能清仓提醒</h2>
+            <p>自动标记长期未售出的“老赖库存”，主动提醒你清仓，减少资金积压。</p>
+            <ul class="feature-list">
+                <li>✅ 自定义库存预警周期（如30天/60天未售出）</li>
+                <li>✅ 系统自动推送清仓提醒，支持短信/APP通知</li>
+                <li>✅ 一键生成清仓促销方案，快速消化滞销库存</li>
+                <li>✅ 清仓效果追踪，分析清仓策略有效性</li>
+            </ul>
+            <p>库存周转快一步，资金回流快一步，生意才能更灵活。</p>
+            <button class="cta-btn" onclick="alert('立即开通库存预警功能！')">立即体验</button>
+        </div>
+    </div>
+
+    <!-- 详情弹窗8：一键上架闲鱼 -->
+    <div class="modal" id="modal8">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('modal8')">&times;</span>
+            <div class="feature-icon"><i class="fa-solid fa-gift"></i></div>
+            <h2>一键上架闲鱼 · 拓展销售渠道</h2>
+            <p>无需手动编辑商品信息，一键把库存商品上架到闲鱼，多渠道卖货。</p>
+            <ul class="feature-list">
+                <li>✅ 自动同步商品图片、型号、价格、描述到闲鱼</li>
+                <li>✅ 支持批量上架，一次操作上架数十台手机</li>
+                <li>✅ 闲鱼订单自动同步到系统，统一管理订单</li>
+                <li>✅ 库存同步，闲鱼售出后自动扣减库存，避免超卖</li>
+            </ul>
+            <p>把闲鱼的海量流量变成你的客户，不用额外投入精力，轻松多赚钱。</p>
+            <button class="cta-btn" onclick="alert('立即开通闲鱼一键上架功能！')">立即体验</button>
+        </div>
+    </div>
+
+    <!-- 底部 -->
+    <footer class="footer">
+        <p>© 2026 万机管家 - 二手手机商家一站式管理工具</p>
+    </footer>
+
+    <!-- 交互脚本 -->
+    <script>
+        // 打开弹窗函数
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.style.display = 'flex';
+            // 禁止页面滚动
+            document.body.style.overflow = 'hidden';
+        }
+
+        // 关闭弹窗函数
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.style.display = 'none';
+            // 恢复页面滚动
+            document.body.style.overflow = 'auto';
+        }
+
+        // 点击弹窗外部关闭弹窗
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+                document.body.style.overflow = 'auto';
+            }
+        }
+    </script>
+</body>
+</html>
